@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+pydantic
+requests
+google-genai
+pypdf
+PyMuPDF
+Pillow
+pytesseract
+numpy
+pandas
+psycopg2-binary
