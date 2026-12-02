@@ -1,0 +1,58 @@
+[data-testid="stSidebar"] {
+    border-right: 1px solid #d8e0ed;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] {
+    gap: 0.25rem;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.5rem;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+    background: #e9eef8;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+    background: #e1e9ff;
+    font-weight: 650;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:focus-visible) {
+    outline: 2px solid #3049a8;
+    outline-offset: 2px;
+}
+
+.block-container {
+    max-width: 1200px;
+    padding-top: 3.5rem;
+    padding-bottom: 3rem;
+}
+
+[data-testid="stCaptionContainer"] {
+    color: #465570;
+}
+
+[data-testid="stMetric"] {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 1rem 1.125rem;
+    border: 1px solid #d8e0ed;
+    border-radius: 0.75rem;
+    background: #f8faff;
+}
+
+[data-testid="stMetricLabel"] p {
+    white-space: normal;
+    font-weight: 600;
+}
+
+[data-testid="stMetricValue"] {
+    color: #21397a;
+    font-variant-numeric: tabular-nums;
+}

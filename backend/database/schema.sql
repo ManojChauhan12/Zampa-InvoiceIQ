@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS vendors(id text PRIMARY KEY,name text NOT NULL,approved boolean NOT NULL);
+CREATE TABLE IF NOT EXISTS purchase_orders(id text PRIMARY KEY,vendor_id text REFERENCES vendors(id),currency text NOT NULL, ceiling numeric NOT NULL CHECK(ceiling>=0),active boolean NOT NULL DEFAULT true);
+CREATE TABLE IF NOT EXISTS po_items(id text PRIMARY KEY,po_id text REFERENCES purchase_orders(id),description text NOT NULL,quantity numeric NOT NULL CHECK(quantity>0),price numeric NOT NULL CHECK(price>=0),tax_rate numeric NOT NULL CHECK(tax_rate>=0));
+CREATE TABLE IF NOT EXISTS policies(id integer PRIMARY KEY CHECK(id=1),tolerance numeric NOT NULL CHECK(tolerance>=0));
+INSERT INTO policies VALUES(1,2) ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS invoices(id uuid PRIMARY KEY,display_id text UNIQUE NOT NULL,path text NOT NULL,sha text NOT NULL,status text NOT NULL DEFAULT 'RECEIVED',raw_text text,created_at timestamptz DEFAULT now());
+CREATE TABLE IF NOT EXISTS revisions(id bigserial PRIMARY KEY,invoice_id uuid REFERENCES invoices(id),number text,vendor_name text,invoice_date date,po_reference text,currency text,subtotal numeric,tax numeric,total numeric,tax_inclusive boolean,ambiguous boolean NOT NULL,confirmed_po text REFERENCES purchase_orders(id),review_reason text,created_at timestamptz DEFAULT now());
+CREATE TABLE IF NOT EXISTS invoice_items(id bigserial PRIMARY KEY,revision_id bigint REFERENCES revisions(id),description text,quantity numeric,unit_price numeric,amount numeric);
+CREATE TABLE IF NOT EXISTS evidence(id bigserial PRIMARY KEY,revision_id bigint REFERENCES revisions(id),field text,page integer,source_text text);
+CREATE TABLE IF NOT EXISTS candidates(revision_id bigint REFERENCES revisions(id),po_id text REFERENCES purchase_orders(id),score numeric,reason text,PRIMARY KEY(revision_id,po_id));
+CREATE TABLE IF NOT EXISTS validation_results(id bigserial PRIMARY KEY,revision_id bigint REFERENCES revisions(id),rule text,result text,reason text);
+CREATE TABLE IF NOT EXISTS decisions(revision_id bigint PRIMARY KEY REFERENCES revisions(id),status text,explanation text,created_at timestamptz DEFAULT now());
+CREATE TABLE IF NOT EXISTS allocations(invoice_id uuid REFERENCES invoices(id),po_item_id text REFERENCES po_items(id),quantity numeric NOT NULL,gross numeric NOT NULL,PRIMARY KEY(invoice_id,po_item_id));
+CREATE TABLE IF NOT EXISTS claims(vendor_id text REFERENCES vendors(id),number text,invoice_id uuid UNIQUE REFERENCES invoices(id),PRIMARY KEY(vendor_id,number));
+CREATE TABLE IF NOT EXISTS audit(id bigserial PRIMARY KEY,invoice_id uuid REFERENCES invoices(id),stage text,message text,created_at timestamptz DEFAULT now());
+CREATE INDEX IF NOT EXISTS revisions_invoice_idx ON revisions(invoice_id,id);
