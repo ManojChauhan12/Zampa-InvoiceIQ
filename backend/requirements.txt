@@ -13,3 +13,4 @@ pytesseract
 numpy
 pandas
 psycopg[binary]
+opencv-python-headless
