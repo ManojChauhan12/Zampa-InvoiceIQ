@@ -3,14 +3,10 @@
 
 set -e
 
-# Activate virtual environment if available
-if [ -f "venv/bin/activate" ]; then
-    source venv/bin/activate
-fi
+cd "$(dirname "$0")"
 
 export BACKEND_URL="http://127.0.0.1:8000"
 
-# Start FastAPI backend
 echo "Starting FastAPI backend..."
 
 python3 -m uvicorn backend.main:app \
@@ -19,12 +15,15 @@ python3 -m uvicorn backend.main:app \
 
 BACKEND_PID=$!
 
-# Stop backend when application closes
 trap 'kill "$BACKEND_PID" 2>/dev/null || true' EXIT
 
-sleep 3
+sleep 5
 
-# Start Streamlit frontend
+if ! kill -0 "$BACKEND_PID" 2>/dev/null; then
+    echo "Backend failed to start."
+    exit 1
+fi
+
 echo "Starting Streamlit frontend..."
 
 python3 -m streamlit run app.py \
